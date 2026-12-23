@@ -26,10 +26,13 @@ LDFLAGS := -T linker.ld
 kernel.img: kernel.elf
 	$(OBJCOPY) -O binary $< $@
 
-kernel.elf: linker.ld kernel.o
-	$(LD) -T $< $(word 2, $^) -o $@
+kernel.elf: linker.ld boot.o kernel.o
+	$(LD) -T $< $(filter-out $<, $^) -o $@
 
-kernel.o: boot.S
+boot.o: boot.S
+	$(CC) $(ASFLAGS) -c $< -o $@
+
+kernel.o: kernel.c
 	$(CC) $(ASFLAGS) -c $< -o $@
 
 .PHONY: clean
